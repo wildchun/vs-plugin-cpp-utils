@@ -17,6 +17,11 @@
         "command": "cppUtils.newHeader",
         "title": "New Header...",
         "category": "C++ Utils"
+      },
+      {
+        "command": "cppUtils.newClass",
+        "title": "New C++ Class...",
+        "category": "C++ Utils"
       }
     ],
     "submenus": [
@@ -37,6 +42,10 @@
         {
           "command": "cppUtils.newHeader",
           "group": "navigation@20"
+        },
+        {
+          "command": "cppUtils.newClass",
+          "group": "navigation@30"
         }
       ]
     },
@@ -57,6 +66,31 @@
           ],
           "default": ".h",
           "description": "Extension appended when a header file is created without one."
+        },
+        "cppUtils.classFileNameStyle": {
+          "type": "string",
+          "enum": [
+            "PascalCase",
+            "lowercase"
+          ],
+          "enumDescriptions": [
+            "Use the class name as typed for the file name (the default).",
+            "Lowercase the class name for the file name; existing separators such as `_` are kept."
+          ],
+          "default": "PascalCase",
+          "description": "How the Class Name becomes the File Base Name of the Class Header and Class Source."
+        },
+        "cppUtils.templates.classHeader": {
+          "type": "string",
+          "editPresentation": "multilineText",
+          "default": "#pragma once\n\n${NAMESPACE_OPEN}class ${CLASS_NAME} {\n};${NAMESPACE_CLOSE}",
+          "markdownDescription": "File Template for a Class Header. The default is a `#pragma once` header declaring the class inside the Namespace blocks. Supported placeholders: `${CLASS_NAME}`, `${NAMESPACE}`, `${NAMESPACE_OPEN}`, `${NAMESPACE_CLOSE}`, `${FILE_NAME}`, `${FILE_BASE_NAME}`, `${HEADER_GUARD}`, `${YEAR}`, `${DATE}`, `${AUTHOR}`, and `${PROJECT_NAME}`. Unknown `${...}` tokens are left literal."
+        },
+        "cppUtils.templates.classSource": {
+          "type": "string",
+          "editPresentation": "multilineText",
+          "default": "${HEADER_INCLUDE}",
+          "markdownDescription": "File Template for a Class Source. The default is the include line for the Class Header. Supported placeholders: `${CLASS_NAME}`, `${NAMESPACE}`, `${NAMESPACE_OPEN}`, `${NAMESPACE_CLOSE}`, `${FILE_NAME}`, `${FILE_BASE_NAME}`, `${HEADER_INCLUDE}`, `${HEADER_GUARD}`, `${YEAR}`, `${DATE}`, `${AUTHOR}`, and `${PROJECT_NAME}`. Unknown `${...}` tokens are left literal."
         },
         "cppUtils.templates.header": {
           "type": "string",

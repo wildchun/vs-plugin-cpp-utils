@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { newClassCommand } from './commands/newClass';
 import { newHeaderCommand } from './commands/newHeader';
 import { AskNameOptions, Fs, Ui } from './ports';
 import {
@@ -24,6 +25,13 @@ export function registerCommands(context: vscode.ExtensionContext): void {
 				return;
 			}
 			await newHeaderCommand(readSettings(targetFolder), targetFolder, ui, fs);
+		}),
+		vscode.commands.registerCommand('cppUtils.newClass', async (firstArgument?: unknown) => {
+			const targetFolder = await resolveTargetFolder(firstArgument);
+			if (targetFolder === undefined) {
+				return;
+			}
+			await newClassCommand(readSettings(targetFolder), targetFolder, ui, fs);
 		}),
 	);
 }
