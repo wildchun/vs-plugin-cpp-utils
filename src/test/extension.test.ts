@@ -2,7 +2,7 @@ import * as assert from 'assert';
 import * as vscode from 'vscode';
 
 suite('Extension Test Suite', () => {
-	test('registers cppUtils.newHeader', async () => {
+	test('registers the three creation commands', async () => {
 		const extension = vscode.extensions.all.find(
 			(candidate) => candidate.packageJSON.name === 'cpp-utils',
 		);
@@ -10,6 +10,8 @@ suite('Extension Test Suite', () => {
 		await extension.activate();
 
 		const commands = await vscode.commands.getCommands(true);
-		assert.ok(commands.includes('cppUtils.newHeader'), 'cppUtils.newHeader is registered');
+		for (const command of ['cppUtils.newSourceFile', 'cppUtils.newHeader', 'cppUtils.newClass']) {
+			assert.ok(commands.includes(command), `${command} is registered`);
+		}
 	});
 });
