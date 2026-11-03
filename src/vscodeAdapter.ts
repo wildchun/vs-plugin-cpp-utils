@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { newClassCommand } from './commands/newClass';
 import { newHeaderCommand } from './commands/newHeader';
+import { newSourceFileCommand } from './commands/newSourceFile';
 import { AskNameOptions, Fs, Ui } from './ports';
 import {
 	DEFAULT_HEADER_EXTENSION,
@@ -19,6 +20,13 @@ import {
  */
 export function registerCommands(context: vscode.ExtensionContext): void {
 	context.subscriptions.push(
+		vscode.commands.registerCommand('cppUtils.newSourceFile', async (firstArgument?: unknown) => {
+			const targetFolder = await resolveTargetFolder(firstArgument);
+			if (targetFolder === undefined) {
+				return;
+			}
+			await newSourceFileCommand(readSettings(targetFolder), targetFolder, ui, fs);
+		}),
 		vscode.commands.registerCommand('cppUtils.newHeader', async (firstArgument?: unknown) => {
 			const targetFolder = await resolveTargetFolder(firstArgument);
 			if (targetFolder === undefined) {

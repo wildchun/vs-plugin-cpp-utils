@@ -14,6 +14,11 @@
   "contributes": {
     "commands": [
       {
+        "command": "cppUtils.newSourceFile",
+        "title": "New C/C++ Source File...",
+        "category": "C++ Utils"
+      },
+      {
         "command": "cppUtils.newHeader",
         "title": "New Header...",
         "category": "C++ Utils"
@@ -39,6 +44,10 @@
         }
       ],
       "cppUtils.new": [
+        {
+          "command": "cppUtils.newSourceFile",
+          "group": "navigation@10"
+        },
         {
           "command": "cppUtils.newHeader",
           "group": "navigation@20"
@@ -91,6 +100,29 @@
           "editPresentation": "multilineText",
           "default": "${HEADER_INCLUDE}",
           "markdownDescription": "File Template for a Class Source. The default is the include line for the Class Header. Supported placeholders: `${CLASS_NAME}`, `${NAMESPACE}`, `${NAMESPACE_OPEN}`, `${NAMESPACE_CLOSE}`, `${FILE_NAME}`, `${FILE_BASE_NAME}`, `${HEADER_INCLUDE}`, `${HEADER_GUARD}`, `${YEAR}`, `${DATE}`, `${AUTHOR}`, and `${PROJECT_NAME}`. Unknown `${...}` tokens are left literal."
+        },
+        "cppUtils.defaultSourceExtension": {
+          "type": "string",
+          "enum": [
+            ".cpp",
+            ".cc",
+            ".cxx",
+            ".c"
+          ],
+          "enumDescriptions": [
+            "Use .cpp for C++ source files (the default).",
+            "Use .cc for C++ source files.",
+            "Use .cxx for C++ source files.",
+            "Use .c for C source files."
+          ],
+          "default": ".cpp",
+          "description": "Extension appended when a source file is created without one."
+        },
+        "cppUtils.templates.source": {
+          "type": "string",
+          "editPresentation": "multilineText",
+          "default": "${HEADER_INCLUDE}",
+          "markdownDescription": "File Template for a Plain Source File. Supported placeholders: `${FILE_NAME}`, `${FILE_BASE_NAME}`, `${CLASS_NAME}`, `${NAMESPACE}`, `${NAMESPACE_OPEN}`, `${NAMESPACE_CLOSE}`, `${HEADER_INCLUDE}`, `${HEADER_GUARD}`, `${YEAR}`, `${DATE}`, `${AUTHOR}`, and `${PROJECT_NAME}`. `${HEADER_INCLUDE}` expands to `#include \"HeaderName\"` and a newline when an Associated Header is written, and to nothing otherwise. Unknown `${...}` tokens are left literal."
         },
         "cppUtils.templates.header": {
           "type": "string",
