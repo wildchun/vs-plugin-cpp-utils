@@ -19,10 +19,10 @@ npx --yes @vscode/vsce package
 Result: exit status `0`.
 
 ```
-DONE  Packaged: E:\code\cpp-utils\.worktrees\ticket-04\cpp-utils-0.0.1.vsix (14 files, 18.75 KB)
+DONE  Packaged: E:\code\cpp-utils\.worktrees\ticket-04\cpp-utils-0.0.1.vsix (14 files, 18.77 KB)
 ```
 
-The file on disk is 19,202 bytes. `vscode:prepublish` ran `npm run compile`
+The file on disk is 19,223 bytes. `vscode:prepublish` ran `npm run compile`
 (`tsc -p ./`) before packing.
 
 Warnings, in full:
