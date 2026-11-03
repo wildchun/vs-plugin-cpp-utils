@@ -1,7 +1,8 @@
 # Manual verification: cpp-utils 0.0.1
 
-Date: 2026-11-03. Build under test: `cpp-utils-0.0.1.vsix` built from
-`ticket/04-package-and-docs` at integration tip `bd0fc24`.
+Date: 2026-11-03. Build under test: `cpp-utils-0.0.1.vsix` built from the
+integration branch `feat/new-cpp-files` at `bb15734`, after the code review
+fixes.
 
 Every checklist line below is marked `Executed`, `Partial`, or
 `Not executed`, with the evidence that supports the mark. A line is `Executed`
@@ -12,17 +13,17 @@ only when the agent ran it end to end against the packaged build.
 Command, run from the worktree:
 
 ```sh
-cd E:/code/cpp-utils/.worktrees/ticket-04
+cd E:/code/cpp-utils
 npx --yes @vscode/vsce package
 ```
 
 Result: exit status `0`.
 
 ```
-DONE  Packaged: E:\code\cpp-utils\.worktrees\ticket-04\cpp-utils-0.0.1.vsix (14 files, 18.77 KB)
+DONE  Packaged: E:\code\cpp-utils\cpp-utils-0.0.1.vsix (15 files, 20.23 KB)
 ```
 
-The file on disk is 19,223 bytes. `vscode:prepublish` ran `npm run compile`
+The file on disk is 20,716 bytes. `vscode:prepublish` ran `npm run compile`
 (`tsc -p ./`) before packing.
 
 Warnings, in full:
@@ -35,7 +36,7 @@ This is the only warning. It is non-blocking: the package contains no license
 file and the repair is a maintainer decision (choose and add a license), so no
 license text was invented here.
 
-VSIX contents (14 files):
+VSIX contents (15 files):
 
 ```
 extension.vsixmanifest
@@ -44,6 +45,7 @@ extension/changelog.md
 extension/package.json
 extension/readme.md
 extension/out/extension.js
+extension/out/filePlan.js
 extension/out/naming.js
 extension/out/ports.js
 extension/out/settings.js
@@ -65,7 +67,8 @@ exited 0), so the compiled files are current.
 | --- | --- | --- |
 | Compile | `npx tsc -p ./` | exit 0 |
 | Lint | `npx eslint src` | exit 0 |
-| Handler tests | `npx mocha out/test/newClass.test.js out/test/newHeader.test.js out/test/newSourceFile.test.js` | 43 passing |
+| Handler tests | `npx mocha out/test/newClass.test.js out/test/newHeader.test.js out/test/newSourceFile.test.js out/test/naming.test.js out/test/manifest.test.js` | 65 passing |
+| Extension-host suite | `npm test` | 66 passing (65 handler + 1 smoke) |
 | Packaged manifest | Inspect `extension/package.json` in the VSIX | See below |
 
 Packaged manifest values:
@@ -90,14 +93,16 @@ VS Code 1.144.1 from the cached test installation
 (`E:/code/cpp-utils/.vscode-test/vscode-win32-x64-archive-1.144.1/Code.exe`).
 
 ```sh
-PROFILE=$(mktemp -d /tmp/cpp-utils-verify.XXXXXX)
+PROFILE=E:/code/cpp-utils/.release/verify-profile
 mkdir -p "$PROFILE/extensions" "$PROFILE/user-data"
-code.cmd --install-extension <vsix> \
-  --extensions-dir <profile>/extensions \
-  --user-data-dir <profile>/user-data --force
-code.cmd --list-extensions --show-versions \
-  --extensions-dir <profile>/extensions \
-  --user-data-dir <profile>/user-data
+E:/code/cpp-utils/.vscode-test/vscode-win32-x64-archive-1.144.1/bin/code.cmd \
+  --install-extension E:/code/cpp-utils/cpp-utils-0.0.1.vsix \
+  --extensions-dir "$PROFILE/extensions" \
+  --user-data-dir "$PROFILE/user-data" --force
+E:/code/cpp-utils/.vscode-test/vscode-win32-x64-archive-1.144.1/bin/code.cmd \
+  --list-extensions --show-versions \
+  --extensions-dir "$PROFILE/extensions" \
+  --user-data-dir "$PROFILE/user-data"
 ```
 
 Output:
@@ -117,9 +122,9 @@ directory; the machine's own profile was not touched.
 ## Extension-host assertion (executed)
 
 `@vscode/test-electron` 3.1.0 `runTests` launched the isolated profile with
-`--extensions-dir` and `--user-data-dir` pointing at the installed VSIX, plus a
-minimal extension-development harness. The test module asserted, inside the
-extension host:
+`--extensions-dir` and `--user-data-dir` pointing at the installed VSIX. The
+harness lives at `.release/verify/run.js` and `.release/verify/extensionTests.js`
+(gitignored). The test module asserted, inside the extension host:
 
 - `vscode.extensions.getExtension('your-publisher-id.cpp-utils')` resolves, and
   its `extensionPath` is inside the isolated profile.
@@ -132,10 +137,9 @@ extension host:
 Result:
 
 ```
-INSTALLED_PATH=C:\Users\...\extensions\your-publisher-id.cpp-utils-0.0.1
+INSTALLED_PATH=E:\code\cpp-utils\.release\verify-profile\extensions\your-publisher-id.cpp-utils-0.0.1
 REGISTERED=cppUtils.newSourceFile,cppUtils.newHeader,cppUtils.newClass
-SUBMENU_WHEN=explorerResourceIsFolder && resourceScheme == file
-SUBMENU_ORDER=cppUtils.newSourceFile,cppUtils.newHeader,cppUtils.newClass
+SMOKE_OK
 RUN_TESTS_EXIT=0
 ```
 
@@ -156,7 +160,7 @@ PROBE_AFTER_COMMAND_10S listing=[]
 ```
 
 That is why no checklist line below is marked `Executed` on the basis of a
-GUI flow. The file-level behaviour behind these steps is covered by the 43
+GUI flow. The file-level behaviour behind these steps is covered by the 65
 passing handler tests above, which run the same compiled `out/` files that are
 in the VSIX.
 
