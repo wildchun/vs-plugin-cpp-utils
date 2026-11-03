@@ -13,11 +13,11 @@ Command input of the form `[namespace::...]ClassName`; every `::`-separated segm
 _Avoid_: full name, class path
 
 **Class Name**:
-The C++ identifier of the generated class, preserved exactly as typed; the extension never re-cases or renames it.
+The C++ identifier of the generated class, preserved exactly as typed apart from surrounding whitespace, which is trimmed; the extension never re-cases or renames it.
 _Avoid_: type name, symbol
 
 **Namespace**:
-The ordered list of namespace levels of a Qualified Class Name, preserved exactly as typed.
+The ordered list of namespace levels of a Qualified Class Name, preserved exactly as typed apart from surrounding whitespace, which is trimmed.
 _Avoid_: package, module
 
 **File Base Name**:

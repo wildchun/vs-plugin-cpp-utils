@@ -1,91 +1,14 @@
 import * as assert from 'assert';
-import * as path from 'path';
 import { newClassCommand } from '../commands/newClass';
-import { AskNameOptions, Fs, Ui } from '../ports';
-import { SettingsSnapshot } from '../settings';
-
-// Runs under the extension host (mocha's `tdd` UI: suite/test) and under plain
-// `npx mocha out/test/newClass.test.js` (mocha's default `bdd` UI:
-// describe/it), so pick whichever pair this process defines.
-const suiteFn: Mocha.SuiteFunction =
-	(globalThis as unknown as { suite?: Mocha.SuiteFunction }).suite ??
-	(globalThis as unknown as { describe: Mocha.SuiteFunction }).describe;
-const testFn: Mocha.TestFunction =
-	(globalThis as unknown as { test?: Mocha.TestFunction }).test ??
-	(globalThis as unknown as { it: Mocha.TestFunction }).it;
-
-const TARGET_FOLDER = path.join('workspace', 'src');
-
-class ScriptedUi implements Ui {
-	readonly errors: string[] = [];
-	readonly opened: string[] = [];
-	readonly nameRequests: AskNameOptions[] = [];
-	private readonly names: (string | undefined)[];
-
-	constructor(input: { names?: (string | undefined)[] } = {}) {
-		this.names = [...(input.names ?? [])];
-	}
-
-	async askName(options: AskNameOptions): Promise<string | undefined> {
-		this.nameRequests.push(options);
-		return this.names.shift();
-	}
-
-	async askYesNo(): Promise<boolean | undefined> {
-		return undefined;
-	}
-
-	async pickFolder(): Promise<string | undefined> {
-		return undefined;
-	}
-
-	async showError(message: string): Promise<void> {
-		this.errors.push(message);
-	}
-
-	async openFile(filePath: string): Promise<void> {
-		this.opened.push(filePath);
-	}
-}
-
-class MemoryFs implements Fs {
-	readonly writes: { path: string; content: string }[] = [];
-	private readonly existing: string[];
-
-	constructor(existing: string[] = []) {
-		this.existing = existing;
-	}
-
-	async exists(filePath: string): Promise<boolean> {
-		return this.existing.includes(filePath) || this.writes.some((write) => write.path === filePath);
-	}
-
-	async writeFile(filePath: string, content: string): Promise<void> {
-		this.writes.push({ path: filePath, content });
-	}
-}
-
-function settings(overrides: Partial<SettingsSnapshot> = {}): SettingsSnapshot {
-	return {
-		defaultHeaderExtension: '.h',
-		defaultSourceExtension: '.cpp',
-		classFileNameStyle: 'PascalCase',
-		author: '',
-		templates: {
-			classHeader: '#pragma once\n\n${NAMESPACE_OPEN}class ${CLASS_NAME} {\n};${NAMESPACE_CLOSE}',
-			classSource: '${HEADER_INCLUDE}',
-			header: '#pragma once',
-			source: '${HEADER_INCLUDE}',
-		},
-		eol: '\n',
-		projectName: '',
-		...overrides,
-	};
-}
-
-function targetPath(fileName: string): string {
-	return path.join(TARGET_FOLDER, fileName);
-}
+import {
+	MemoryFs,
+	ScriptedUi,
+	TARGET_FOLDER,
+	settings,
+	suiteFn,
+	targetPath,
+	testFn,
+} from './fixtures';
 
 function writesOf(headerName: string, headerContent: string, sourceName: string, sourceContent: string) {
 	return [
@@ -309,8 +232,7 @@ suiteFn('New C++ Class command', () => {
 
 		await newClassCommand(settings(), TARGET_FOLDER, ui, fs);
 
-		assert.strictEqual(ui.errors.length, 1);
-		assert.match(ui.errors[0], /ClassA\.h/);
+		assert.deepStrictEqual(ui.errors, ['Cannot create "ClassA.h": the file already exists.']);
 		assert.deepStrictEqual(fs.writes, []);
 		assert.deepStrictEqual(ui.opened, []);
 	});
@@ -321,8 +243,7 @@ suiteFn('New C++ Class command', () => {
 
 		await newClassCommand(settings(), TARGET_FOLDER, ui, fs);
 
-		assert.strictEqual(ui.errors.length, 1);
-		assert.match(ui.errors[0], /ClassA\.cpp/);
+		assert.deepStrictEqual(ui.errors, ['Cannot create "ClassA.cpp": the file already exists.']);
 		assert.deepStrictEqual(fs.writes, []);
 		assert.deepStrictEqual(ui.opened, []);
 	});
@@ -333,9 +254,9 @@ suiteFn('New C++ Class command', () => {
 
 		await newClassCommand(settings(), TARGET_FOLDER, ui, fs);
 
-		assert.strictEqual(ui.errors.length, 1);
-		assert.match(ui.errors[0], /ClassA\.h/);
-		assert.match(ui.errors[0], /ClassA\.cpp/);
+		assert.deepStrictEqual(ui.errors, [
+			'Cannot create "ClassA.h" and "ClassA.cpp": the files already exist.',
+		]);
 		assert.deepStrictEqual(fs.writes, []);
 	});
 

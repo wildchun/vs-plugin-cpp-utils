@@ -44,6 +44,13 @@ File extensions are matched case-insensitively. The known header extensions are
 `.h`, `.hpp`, and `.hxx`; the known source extensions are `.cpp`, `.cc`, `.cxx`,
 and `.c`.
 
+Plain-file names are checked for filesystem legality only. A name must not be
+empty and must not contain `/` or `\`. On Windows, characters such as `<`, `>`,
+`:`, `"`, `|`, `?`, and `*` are also rejected, as are control characters, a
+trailing period or space, and reserved device names such as `CON`, `NUL`, or
+`COM1` (with or without an extension). A name that is only an extension, such as
+`.h`, is rejected with an error asking for a name before the extension.
+
 ### New C/C++ Source File
 
 | What you type | What happens |
