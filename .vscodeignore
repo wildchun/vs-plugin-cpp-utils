@@ -1,11 +1,27 @@
+# Sources, tests, and build configuration
+src/**
+out/test/**
+**/*.ts
+**/*.map
+**/.vscode-test.*
+tsconfig.json
+eslint.config.mjs
+.vscode-test.mjs
+
+# Development tooling and repository-only material
 .vscode/**
 .vscode-test/**
-src/**
+.agents/**
+.scratch/**
+.worktrees/**
+.release/**
+docs/**
+.github/**
+skills-lock.json
+AGENTS.md
+GLOSSARY.md
 .gitignore
-.yarnrc
-vsc-extension-quickstart.md
-**/tsconfig.json
-**/eslint.config.mjs
-**/*.map
-**/*.ts
-**/.vscode-test.*
+package-lock.json
+
+# Package artifacts
+**/*.vsix

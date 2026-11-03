@@ -3,6 +3,11 @@
   "displayName": "C++ Utils",
   "description": "Create C/C++ source files, headers, and classes from configurable File Templates.",
   "version": "0.0.1",
+  "publisher": "your-publisher-id",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/cpp-utils.git"
+  },
   "engines": {
     "vscode": "^1.144.0"
   },
