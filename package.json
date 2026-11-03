@@ -1,23 +1,76 @@
 {
   "name": "cpp-utils",
-  "displayName": "cpp-utils",
-  "description": "",
+  "displayName": "C++ Utils",
+  "description": "Create C/C++ source files, headers, and classes from configurable File Templates.",
   "version": "0.0.1",
   "engines": {
     "vscode": "^1.144.0"
   },
   "categories": [
+    "Programming Languages",
     "Other"
   ],
-  "activationEvents": [],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
-        "command": "cpp-utils.helloWorld",
-        "title": "Hello World"
+        "command": "cppUtils.newHeader",
+        "title": "New Header...",
+        "category": "C++ Utils"
       }
-    ]
+    ],
+    "submenus": [
+      {
+        "id": "cppUtils.new",
+        "label": "C++ Utils"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "submenu": "cppUtils.new",
+          "when": "explorerResourceIsFolder && resourceScheme == file",
+          "group": "navigation@10"
+        }
+      ],
+      "cppUtils.new": [
+        {
+          "command": "cppUtils.newHeader",
+          "group": "navigation@20"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "C++ Utils",
+      "properties": {
+        "cppUtils.defaultHeaderExtension": {
+          "type": "string",
+          "enum": [
+            ".h",
+            ".hpp",
+            ".hxx"
+          ],
+          "enumDescriptions": [
+            "Use .h for header files (the default).",
+            "Use .hpp for C++ header files.",
+            "Use .hxx for C++ header files."
+          ],
+          "default": ".h",
+          "description": "Extension appended when a header file is created without one."
+        },
+        "cppUtils.templates.header": {
+          "type": "string",
+          "editPresentation": "multilineText",
+          "default": "#pragma once",
+          "markdownDescription": "File Template for a Plain Header File. Supported placeholders: `${FILE_NAME}`, `${FILE_BASE_NAME}`, `${CLASS_NAME}`, `${NAMESPACE}`, `${NAMESPACE_OPEN}`, `${NAMESPACE_CLOSE}`, `${HEADER_INCLUDE}`, `${HEADER_GUARD}`, `${YEAR}`, `${DATE}`, `${AUTHOR}`, and `${PROJECT_NAME}`. Unknown `${...}` tokens are left literal."
+        },
+        "cppUtils.author": {
+          "type": "string",
+          "default": "",
+          "description": "Name substituted for ${AUTHOR} in File Templates."
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
