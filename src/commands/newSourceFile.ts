@@ -1,14 +1,9 @@
 import * as path from 'path';
+import { PlannedFile, writePlannedFiles } from '../filePlan';
 import { getExtension, getFileBaseName, isHeaderExtension, validatePlainFileName } from '../naming';
 import { Fs, Ui } from '../ports';
 import { SettingsSnapshot } from '../settings';
-import { applyEol, TemplateContext, renderTemplate } from '../templates';
-
-interface PlannedFile {
-	path: string;
-	fileName: string;
-	content: string;
-}
+import { createTemplateContext, renderTemplate } from '../templates';
 
 /**
  * New C/C++ Source File: ask for a name, route on its extension, optionally
@@ -31,17 +26,31 @@ export async function newSourceFileCommand(
 	}
 
 	const trimmed = name.trim();
+	// The input box validates live, but re-check the accepted value because the
+	// platform rules only take full effect where the command actually runs.
+	const nameError = validatePlainFileName(trimmed);
+	if (nameError !== undefined) {
+		await ui.showError(nameError);
+		return;
+	}
+
 	const extension = getExtension(trimmed);
 
 	if (isHeaderExtension(extension)) {
 		const headerPath = path.join(targetFolder, trimmed);
-		if (await fs.exists(headerPath)) {
-			await ui.showError(`Cannot create "${trimmed}": the file already exists.`);
+		const content = renderTemplate(
+			settings.templates.header,
+			createTemplateContext(settings, trimmed),
+		);
+		const written = await writePlannedFiles(
+			[{ path: headerPath, fileName: trimmed, content }],
+			fs,
+			ui,
+			settings.eol,
+		);
+		if (!written) {
 			return;
 		}
-
-		const content = renderTemplate(settings.templates.header, templateContext(trimmed, settings));
-		await fs.writeFile(headerPath, applyEol(content, settings.eol));
 		await ui.openFile(headerPath);
 		return;
 	}
@@ -63,7 +72,7 @@ export async function newSourceFileCommand(
 			path: path.join(targetFolder, sourceFileName),
 			content: renderTemplate(
 				settings.templates.source,
-				templateContext(sourceFileName, settings, headerFileName),
+				createTemplateContext(settings, sourceFileName, { headerInclude: headerFileName }),
 			),
 		},
 	];
@@ -71,37 +80,17 @@ export async function newSourceFileCommand(
 		planned.push({
 			fileName: headerFileName,
 			path: path.join(targetFolder, headerFileName),
-			content: renderTemplate(settings.templates.header, templateContext(headerFileName, settings)),
+			content: renderTemplate(
+				settings.templates.header,
+				createTemplateContext(settings, headerFileName),
+			),
 		});
 	}
 
-	for (const file of planned) {
-		if (await fs.exists(file.path)) {
-			await ui.showError(`Cannot create "${file.fileName}": the file already exists.`);
-			return;
-		}
-	}
-
-	for (const file of planned) {
-		await fs.writeFile(file.path, applyEol(file.content, settings.eol));
+	const written = await writePlannedFiles(planned, fs, ui, settings.eol);
+	if (!written) {
+		return;
 	}
 
 	await ui.openFile(path.join(targetFolder, sourceFileName));
-}
-
-function templateContext(
-	fileName: string,
-	settings: SettingsSnapshot,
-	headerInclude?: string,
-): TemplateContext {
-	return {
-		fileName,
-		fileBaseName: getFileBaseName(fileName),
-		className: '',
-		namespace: [],
-		headerInclude,
-		author: settings.author,
-		projectName: settings.projectName,
-		now: new Date(),
-	};
 }

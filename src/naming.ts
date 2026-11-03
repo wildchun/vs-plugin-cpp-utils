@@ -9,7 +9,15 @@ import { NamingStyle } from './settings';
 
 const HEADER_EXTENSIONS = ['.h', '.hpp', '.hxx'];
 const SOURCE_EXTENSIONS = ['.cpp', '.cc', '.cxx', '.c'];
-const ILLEGAL_NAME_CHARACTERS = /[<>:"|?*\u0000-\u001f]/;
+const WINDOWS_ILLEGAL_NAME_CHARACTERS = /[<>:"|?*\u0000-\u001f]/;
+const WINDOWS_RESERVED_DEVICE_NAMES = new Set([
+	'CON',
+	'PRN',
+	'AUX',
+	'NUL',
+	...Array.from({ length: 9 }, (_, index) => `COM${index + 1}`),
+	...Array.from({ length: 9 }, (_, index) => `LPT${index + 1}`),
+]);
 
 /** The lowercased extension including its dot, or `''` when the name has none. */
 export function getExtension(fileName: string): string {
@@ -17,9 +25,12 @@ export function getExtension(fileName: string): string {
 	return dot > 0 ? fileName.slice(dot).toLowerCase() : '';
 }
 
-/** The file name without its extension. */
+/** The file name without its extension. A name that is only an extension (`.h`) has an empty base. */
 export function getFileBaseName(fileName: string): string {
 	const dot = fileName.lastIndexOf('.');
+	if (dot === 0) {
+		return '';
+	}
 	return dot > 0 ? fileName.slice(0, dot) : fileName;
 }
 
@@ -33,9 +44,14 @@ export function isSourceExtension(extension: string): boolean {
 
 /**
  * Live validation for Plain Source File and Plain Header File names: only
- * filesystem legality is enforced, not C++ identifier syntax.
+ * filesystem legality is enforced, not C++ identifier syntax. `platform`
+ * defaults to the running platform and is injectable so both the POSIX and
+ * Windows rule sets can be tested on one machine.
  */
-export function validatePlainFileName(name: string): string | undefined {
+export function validatePlainFileName(
+	name: string,
+	platform: NodeJS.Platform = process.platform,
+): string | undefined {
 	const trimmed = name.trim();
 	if (trimmed.length === 0) {
 		return 'Enter a file name.';
@@ -43,13 +59,34 @@ export function validatePlainFileName(name: string): string | undefined {
 	if (trimmed.includes('/') || trimmed.includes('\\')) {
 		return 'The file name cannot contain path separators.';
 	}
-	if (ILLEGAL_NAME_CHARACTERS.test(trimmed)) {
+	if (trimmed.includes('\u0000')) {
 		return 'The file name contains characters that are not allowed.';
+	}
+	if (platform === 'win32') {
+		if (WINDOWS_ILLEGAL_NAME_CHARACTERS.test(trimmed)) {
+			return 'The file name contains characters that are not allowed.';
+		}
+		if (/[. ]$/.test(trimmed)) {
+			return 'The file name cannot end with a period or a space.';
+		}
+		if (isWindowsReservedDeviceName(trimmed)) {
+			return 'The file name is a reserved Windows device name.';
+		}
 	}
 	if (getFileBaseName(trimmed).length === 0) {
 		return 'Enter a name before the extension.';
 	}
 	return undefined;
+}
+
+/**
+ * Whether the portion before the first dot is a reserved Windows device name.
+ * Windows reserves those names regardless of the extension that follows.
+ */
+function isWindowsReservedDeviceName(fileName: string): boolean {
+	const dot = fileName.indexOf('.');
+	const baseName = dot === -1 ? fileName : fileName.slice(0, dot);
+	return WINDOWS_RESERVED_DEVICE_NAMES.has(baseName.toUpperCase());
 }
 
 const CPP_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;

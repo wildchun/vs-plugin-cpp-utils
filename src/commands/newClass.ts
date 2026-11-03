@@ -1,4 +1,5 @@
 import * as path from 'path';
+import { PlannedFile, writePlannedFiles } from '../filePlan';
 import {
 	classNameToFileBaseName,
 	parseQualifiedClassName,
@@ -6,7 +7,7 @@ import {
 } from '../naming';
 import { Fs, Ui } from '../ports';
 import { SettingsSnapshot } from '../settings';
-import { applyEol, renderTemplate } from '../templates';
+import { createTemplateContext, renderTemplate } from '../templates';
 
 /**
  * New C++ Class: ask for a Qualified Class Name, derive the shared File Base
@@ -37,46 +38,40 @@ export async function newClassCommand(
 	const baseName = classNameToFileBaseName(parsed.className, settings.classFileNameStyle);
 	const headerFileName = `${baseName}${settings.defaultHeaderExtension}`;
 	const sourceFileName = `${baseName}${settings.defaultSourceExtension}`;
-	const headerPath = path.join(targetFolder, headerFileName);
-	const sourcePath = path.join(targetFolder, sourceFileName);
+	const now = new Date();
 
-	const conflicts: string[] = [];
-	if (await fs.exists(headerPath)) {
-		conflicts.push(headerFileName);
-	}
-	if (await fs.exists(sourcePath)) {
-		conflicts.push(sourceFileName);
-	}
-	if (conflicts.length > 0) {
-		const names = conflicts.map((name) => `"${name}"`).join(' and ');
-		await ui.showError(
-			`Cannot create the class: ${names} already ${conflicts.length === 1 ? 'exists' : 'exist'}.`,
-		);
+	const planned: PlannedFile[] = [
+		{
+			fileName: headerFileName,
+			path: path.join(targetFolder, headerFileName),
+			content: renderTemplate(
+				settings.templates.classHeader,
+				createTemplateContext(settings, headerFileName, {
+					className: parsed.className,
+					namespace: parsed.namespace,
+					now,
+				}),
+			),
+		},
+		{
+			fileName: sourceFileName,
+			path: path.join(targetFolder, sourceFileName),
+			content: renderTemplate(
+				settings.templates.classSource,
+				createTemplateContext(settings, sourceFileName, {
+					className: parsed.className,
+					namespace: parsed.namespace,
+					headerInclude: headerFileName,
+					now,
+				}),
+			),
+		},
+	];
+
+	const written = await writePlannedFiles(planned, fs, ui, settings.eol);
+	if (!written) {
 		return;
 	}
 
-	const now = new Date();
-	const headerContent = renderTemplate(settings.templates.classHeader, {
-		fileName: headerFileName,
-		fileBaseName: baseName,
-		className: parsed.className,
-		namespace: parsed.namespace,
-		author: settings.author,
-		projectName: settings.projectName,
-		now,
-	});
-	const sourceContent = renderTemplate(settings.templates.classSource, {
-		fileName: sourceFileName,
-		fileBaseName: baseName,
-		className: parsed.className,
-		namespace: parsed.namespace,
-		headerInclude: headerFileName,
-		author: settings.author,
-		projectName: settings.projectName,
-		now,
-	});
-
-	await fs.writeFile(headerPath, applyEol(headerContent, settings.eol));
-	await fs.writeFile(sourcePath, applyEol(sourceContent, settings.eol));
-	await ui.openFile(sourcePath);
+	await ui.openFile(path.join(targetFolder, sourceFileName));
 }

@@ -1,4 +1,5 @@
-import { Eol } from './settings';
+import { getFileBaseName } from './naming';
+import { Eol, SettingsSnapshot } from './settings';
 
 /**
  * Values available to a File Template. Plain-file commands leave the
@@ -18,6 +19,35 @@ export interface TemplateContext {
 	author: string;
 	projectName: string;
 	now: Date;
+}
+
+/** Optional class-specific values and clock for `createTemplateContext`. */
+export interface TemplateContextOptions {
+	className?: string;
+	namespace?: string[];
+	headerInclude?: string;
+	now?: Date;
+}
+
+/**
+ * Build the Template Context for `fileName`. Plain-file commands leave the
+ * class-specific values empty; class commands supply them through `options`.
+ */
+export function createTemplateContext(
+	settings: Pick<SettingsSnapshot, 'author' | 'projectName'>,
+	fileName: string,
+	options: TemplateContextOptions = {},
+): TemplateContext {
+	return {
+		fileName,
+		fileBaseName: getFileBaseName(fileName),
+		className: options.className ?? '',
+		namespace: options.namespace ?? [],
+		headerInclude: options.headerInclude,
+		author: settings.author,
+		projectName: settings.projectName,
+		now: options.now ?? new Date(),
+	};
 }
 
 /** Render a File Template against `context` in a single pass. */
