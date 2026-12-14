@@ -3,11 +3,26 @@
   "displayName": "C++ Utils",
   "description": "Create C/C++ source files, headers, and classes from configurable File Templates.",
   "version": "0.0.1",
-  "publisher": "your-publisher-id",
+  "publisher": "wildchun",
+  "license": "MIT",
+  "icon": "icon.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-org/cpp-utils.git"
+    "url": "https://github.com/wildchun/vs-plugin-cpp-utils.git"
   },
+  "bugs": {
+    "url": "https://github.com/wildchun/vs-plugin-cpp-utils/issues"
+  },
+  "homepage": "https://github.com/wildchun/vs-plugin-cpp-utils#readme",
+  "keywords": [
+    "c++",
+    "cpp",
+    "c",
+    "header",
+    "class",
+    "template",
+    "clion"
+  ],
   "engines": {
     "vscode": "^1.144.0"
   },

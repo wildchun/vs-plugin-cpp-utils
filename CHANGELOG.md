@@ -33,6 +33,5 @@ and this project adheres to
 - Duplicate-target detection that aborts with an error before writing anything,
   and cancellation at any prompt that leaves the filesystem untouched.
 - UTF-8 output without a BOM and line endings that follow `files.eol`.
-- Packaged `.vsix` documentation: README, changelog, and a runtime-only ignore
-  list. The manifest carries placeholder `publisher` and `repository` values
-  that must be replaced before publishing.
+- Packaged `.vsix` documentation: README (with Chinese translation), changelog,
+  MIT license, extension icon, and a runtime-only ignore list.

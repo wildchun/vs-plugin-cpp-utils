@@ -264,7 +264,5 @@ npx --yes @vscode/vsce package
 This produces `cpp-utils-0.0.1.vsix`, which can be installed with **Extensions:
 Install from VSIX...**.
 
-The manifest currently carries placeholder `publisher` and `repository`
-values; replace them before publishing. The repository's
-`docs/manual-verification.md` holds the manual release checklist (it is not
-included in the package).
+The repository's `docs/manual-verification.md` holds the manual release
+checklist (it is not included in the package).

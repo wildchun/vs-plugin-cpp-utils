@@ -190,4 +190,4 @@ npx --yes @vscode/vsce package
 
 执行后会生成 `cpp-utils-0.0.1.vsix`，可通过 VS Code 的 **Extensions: Install from VSIX...** 命令安装。
 
-当前 `package.json` 中的 `publisher` 和 `repository` 为占位值，发布前请先替换。仓库中的 `docs/manual-verification.md` 包含手动发布检查清单（该文件不会被打包进 `.vsix`）。
+仓库中的 `docs/manual-verification.md` 包含手动发布检查清单（该文件不会被打包进 `.vsix`）。
