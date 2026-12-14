@@ -1,23 +1,162 @@
 {
   "name": "cpp-utils",
-  "displayName": "cpp-utils",
-  "description": "",
+  "displayName": "C++ Utils",
+  "description": "Create C/C++ source files, headers, and classes from configurable File Templates.",
   "version": "0.0.1",
+  "publisher": "wildchun",
+  "license": "MIT",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wildchun/vs-plugin-cpp-utils.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wildchun/vs-plugin-cpp-utils/issues"
+  },
+  "homepage": "https://github.com/wildchun/vs-plugin-cpp-utils#readme",
+  "keywords": [
+    "c++",
+    "cpp",
+    "c",
+    "header",
+    "class",
+    "template",
+    "clion"
+  ],
   "engines": {
     "vscode": "^1.144.0"
   },
   "categories": [
+    "Programming Languages",
     "Other"
   ],
-  "activationEvents": [],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
-        "command": "cpp-utils.helloWorld",
-        "title": "Hello World"
+        "command": "cppUtils.newSourceFile",
+        "title": "New C/C++ Source File...",
+        "category": "C++ Utils"
+      },
+      {
+        "command": "cppUtils.newHeader",
+        "title": "New Header...",
+        "category": "C++ Utils"
+      },
+      {
+        "command": "cppUtils.newClass",
+        "title": "New C++ Class...",
+        "category": "C++ Utils"
       }
-    ]
+    ],
+    "submenus": [
+      {
+        "id": "cppUtils.new",
+        "label": "C++ Utils"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "submenu": "cppUtils.new",
+          "when": "explorerResourceIsFolder && resourceScheme == file",
+          "group": "navigation@10"
+        }
+      ],
+      "cppUtils.new": [
+        {
+          "command": "cppUtils.newSourceFile",
+          "group": "navigation@10"
+        },
+        {
+          "command": "cppUtils.newHeader",
+          "group": "navigation@20"
+        },
+        {
+          "command": "cppUtils.newClass",
+          "group": "navigation@30"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "C++ Utils",
+      "properties": {
+        "cppUtils.defaultHeaderExtension": {
+          "type": "string",
+          "enum": [
+            ".h",
+            ".hpp",
+            ".hxx"
+          ],
+          "enumDescriptions": [
+            "Use .h for header files (the default).",
+            "Use .hpp for C++ header files.",
+            "Use .hxx for C++ header files."
+          ],
+          "default": ".h",
+          "description": "Extension appended when a header file is created without one."
+        },
+        "cppUtils.classFileNameStyle": {
+          "type": "string",
+          "enum": [
+            "PascalCase",
+            "lowercase"
+          ],
+          "enumDescriptions": [
+            "Use the class name as typed for the file name (the default).",
+            "Lowercase the class name for the file name; existing separators such as `_` are kept."
+          ],
+          "default": "PascalCase",
+          "description": "How the Class Name becomes the File Base Name of the Class Header and Class Source."
+        },
+        "cppUtils.templates.classHeader": {
+          "type": "string",
+          "editPresentation": "multilineText",
+          "default": "#pragma once\n\n${NAMESPACE_OPEN}class ${CLASS_NAME} {\n};${NAMESPACE_CLOSE}",
+          "markdownDescription": "File Template for a Class Header. The default is a `#pragma once` header declaring the class inside the Namespace blocks. Supported placeholders: `${CLASS_NAME}`, `${NAMESPACE}`, `${NAMESPACE_OPEN}`, `${NAMESPACE_CLOSE}`, `${FILE_NAME}`, `${FILE_BASE_NAME}`, `${HEADER_GUARD}`, `${YEAR}`, `${DATE}`, `${AUTHOR}`, and `${PROJECT_NAME}`. Unknown `${...}` tokens are left literal."
+        },
+        "cppUtils.templates.classSource": {
+          "type": "string",
+          "editPresentation": "multilineText",
+          "default": "${HEADER_INCLUDE}",
+          "markdownDescription": "File Template for a Class Source. The default is the include line for the Class Header. Supported placeholders: `${CLASS_NAME}`, `${NAMESPACE}`, `${NAMESPACE_OPEN}`, `${NAMESPACE_CLOSE}`, `${FILE_NAME}`, `${FILE_BASE_NAME}`, `${HEADER_INCLUDE}`, `${HEADER_GUARD}`, `${YEAR}`, `${DATE}`, `${AUTHOR}`, and `${PROJECT_NAME}`. Unknown `${...}` tokens are left literal."
+        },
+        "cppUtils.defaultSourceExtension": {
+          "type": "string",
+          "enum": [
+            ".cpp",
+            ".cc",
+            ".cxx",
+            ".c"
+          ],
+          "enumDescriptions": [
+            "Use .cpp for C++ source files (the default).",
+            "Use .cc for C++ source files.",
+            "Use .cxx for C++ source files.",
+            "Use .c for C source files."
+          ],
+          "default": ".cpp",
+          "description": "Extension appended when a source file is created without one."
+        },
+        "cppUtils.templates.source": {
+          "type": "string",
+          "editPresentation": "multilineText",
+          "default": "${HEADER_INCLUDE}",
+          "markdownDescription": "File Template for a Plain Source File. Supported placeholders: `${FILE_NAME}`, `${FILE_BASE_NAME}`, `${CLASS_NAME}`, `${NAMESPACE}`, `${NAMESPACE_OPEN}`, `${NAMESPACE_CLOSE}`, `${HEADER_INCLUDE}`, `${HEADER_GUARD}`, `${YEAR}`, `${DATE}`, `${AUTHOR}`, and `${PROJECT_NAME}`. `${HEADER_INCLUDE}` expands to `#include \"HeaderName\"` and a newline when an Associated Header is written, and to nothing otherwise. Unknown `${...}` tokens are left literal."
+        },
+        "cppUtils.templates.header": {
+          "type": "string",
+          "editPresentation": "multilineText",
+          "default": "#pragma once",
+          "markdownDescription": "File Template for a Plain Header File. Supported placeholders: `${FILE_NAME}`, `${FILE_BASE_NAME}`, `${CLASS_NAME}`, `${NAMESPACE}`, `${NAMESPACE_OPEN}`, `${NAMESPACE_CLOSE}`, `${HEADER_INCLUDE}`, `${HEADER_GUARD}`, `${YEAR}`, `${DATE}`, `${AUTHOR}`, and `${PROJECT_NAME}`. Unknown `${...}` tokens are left literal."
+        },
+        "cppUtils.author": {
+          "type": "string",
+          "default": "",
+          "description": "Name substituted for ${AUTHOR} in File Templates."
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
