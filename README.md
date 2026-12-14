@@ -1,5 +1,7 @@
 # C++ Utils
 
+English | [简体中文](README.zh-CN.md)
+
 Create C/C++ source files, headers, and classes from configurable File Templates.
 
 C++ Utils adds CLion-style file creation to VS Code. Right-click a folder in the
